@@ -1,7 +1,7 @@
 import streamlit as st
 import requests
 
-WEBHOOK_URL = "https://agentonline-u29564.vm.elestio.app/webhook-test/4947adbf-0255-4950-aa46-771c43dd94d5"
+WEBHOOK_URL = "https://agentonline-u29564.vm.elestio.app/webhook/4947adbf-0255-4950-aa46-771c43dd94d5"
 
 st.set_page_config(page_title="Content Idea", page_icon="💡")
 st.title("💡 Content Idea")
