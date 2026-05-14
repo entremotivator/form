@@ -1,179 +1,509 @@
-# app.py
+# =========================================================
+# BLACK MEN'S WELLNESS DAY
+# NATIONAL WELLNESS + EVENT MANAGEMENT PLATFORM
+# FULL PREMIUM STREAMLIT EXPERIENCE
+# =========================================================
+
 import streamlit as st
 import pandas as pd
-from datetime import datetime
+import numpy as np
+from datetime import datetime, timedelta
 import plotly.express as px
 import plotly.graph_objects as go
 
 # =========================================================
 # PAGE CONFIG
 # =========================================================
+
 st.set_page_config(
-    page_title="Black Mens Wellness Day",
+    page_title="BLACK MENS WELLNESS DAY",
     page_icon="🩺",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
 # =========================================================
+# BRAND COLORS
+# =========================================================
+
+PRIMARY_GREEN = "#0B6E4F"
+SECONDARY_GREEN = "#25A55F"
+DARK_BG = "#07140f"
+CARD_BG = "#0d1f18"
+
+# =========================================================
 # CUSTOM CSS
 # =========================================================
-st.markdown("""
+
+st.markdown(f"""
 <style>
-.main {
-    background-color: #0b0b0b;
+
+html, body, [class*="css"] {{
+    font-family: 'Inter', sans-serif;
+}}
+
+.stApp {{
+    background:
+    linear-gradient(
+        135deg,
+        {DARK_BG},
+        #0b1d17,
+        #07140f
+    );
     color: white;
-}
+}}
 
-.stApp {
-    background: linear-gradient(to bottom right, #000000, #111111);
-}
+section[data-testid="stSidebar"] {{
+    background: linear-gradient(
+        180deg,
+        #081610,
+        #0d241b
+    );
+    border-right: 1px solid rgba(255,255,255,0.08);
+}}
 
-h1, h2, h3, h4 {
-    color: #f5c542;
-}
+.hero-container {{
+    background:
+    linear-gradient(
+        135deg,
+        rgba(11,110,79,0.95),
+        rgba(37,165,95,0.85)
+    );
 
-.metric-card {
-    background: #161616;
-    padding: 20px;
-    border-radius: 15px;
-    border: 1px solid #333;
-    margin-bottom: 15px;
-}
-
-.hero-section {
-    background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
-    padding: 40px;
-    border-radius: 20px;
-    border: 2px solid #f5c542;
+    padding: 55px;
+    border-radius: 30px;
     margin-bottom: 25px;
-}
 
-.sidebar .sidebar-content {
-    background-color: #0f0f0f;
-}
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.4);
 
-.stButton>button {
-    background-color: #f5c542;
-    color: black;
-    border-radius: 12px;
-    font-weight: bold;
+    border:
+    1px solid rgba(255,255,255,0.08);
+}}
+
+.hero-title {{
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    color: white;
+}}
+
+.hero-subtitle {{
+    font-size: 28px;
+    color: rgba(255,255,255,0.95);
+    margin-top: 15px;
+}}
+
+.hero-stat {{
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 20px;
+    backdrop-filter: blur(8px);
+}}
+
+.stat-card {{
+    background: {CARD_BG};
+    border-radius: 22px;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 18px;
+    transition: 0.3s;
+}}
+
+.stat-card:hover {{
+    transform: translateY(-4px);
+}}
+
+.stat-number {{
+    font-size: 52px;
+    font-weight: 900;
+    color: {SECONDARY_GREEN};
+}}
+
+.stat-label {{
+    font-size: 16px;
+    color: #d9d9d9;
+}}
+
+.section-card {{
+    background: {CARD_BG};
+    padding: 28px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 25px;
+}}
+
+.green-divider {{
+    height: 4px;
+    background:
+    linear-gradient(
+        to right,
+        {PRIMARY_GREEN},
+        {SECONDARY_GREEN},
+        transparent
+    );
+
+    border-radius: 10px;
+    margin-top: 15px;
+    margin-bottom: 25px;
+}}
+
+h1,h2,h3,h4,h5 {{
+    color: white !important;
+}}
+
+.stButton>button {{
+    background:
+    linear-gradient(
+        135deg,
+        {PRIMARY_GREEN},
+        {SECONDARY_GREEN}
+    );
+
+    color: white;
+    border-radius: 14px;
     border: none;
-}
+    font-weight: 700;
+    padding: 12px 20px;
+}}
 
-.stDataFrame {
-    background-color: white;
-}
+div[data-testid="metric-container"] {{
+    background: {CARD_BG};
+    border-radius: 20px;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,0.05);
+}}
+
 </style>
 """, unsafe_allow_html=True)
 
 # =========================================================
 # SIDEBAR
 # =========================================================
-st.sidebar.title("🩺 Black Mens Wellness Day")
-st.sidebar.markdown("### Navigation")
+
+st.sidebar.title("🩺 BLACK MENS WELLNESS DAY")
 
 page = st.sidebar.radio(
-    "Go To",
+    "Platform Navigation",
     [
-        "Dashboard",
-        "Screening App",
-        "Signs Inventory",
+        "Executive Dashboard",
+        "Volunteer Headquarters",
+        "Medical Screening Center",
+        "Health Analytics",
         "Barbers & Grooming",
-        "Athletes & Ambassadors",
-        "Entertainment Lineup",
-        "Logistics",
-        "Analytics",
+        "Sports Ambassadors",
+        "Entertainment Festival",
+        "Vendor Marketplace",
+        "Signs & Inventory",
+        "Operations & Logistics",
+        "Emergency Command",
+        "Community Outreach",
+        "Sponsors & Partners",
+        "Wellness Education",
+        "Mental Health Center"
     ]
 )
 
-# =========================================================
-# HERO SECTION
-# =========================================================
-if page == "Dashboard":
+st.sidebar.markdown("---")
 
-    st.markdown("""
-    <div class="hero-section">
-        <h1>BLACK MEN'S WELLNESS DAY</h1>
-        <h2>10,000 MEN SCREENED.</h2>
-        <h2>85% HAD HIGH BLOOD PRESSURE.</h2>
-        <p style='font-size:20px;'>
-        “It’s the most fun you’ll have at a doctor’s appointment!”
-        </p>
-        <p style='font-size:18px;'>
-        Last year alone, over 85% of men screened had high blood pressure,
-        and many had no idea.
-        </p>
-        <p style='font-size:18px; color:#f5c542;'>
-        Know your numbers for survival, not just statistics.
-        It's time to manage our health.
-        </p>
+st.sidebar.success("""
+MISSION:
+Transform Black men's health
+through prevention, education,
+community, and early detection.
+""")
+
+st.sidebar.info("""
+10,000+ MEN SCREENED
+
+85% HAD HIGH BLOOD PRESSURE
+
+Many had no idea.
+""")
+
+# =========================================================
+# EXECUTIVE DASHBOARD
+# =========================================================
+
+if page == "Executive Dashboard":
+
+    st.markdown(f"""
+    <div class="hero-container">
+
+        <div class="hero-title">
+        BLACK MENS<br>
+        WELLNESS DAY
+        </div>
+
+        <div class="hero-subtitle">
+        10,000 MEN SCREENED.<br>
+        85% HAD HIGH BLOOD PRESSURE.
+        </div>
+
+        <br>
+
+        <div class="hero-stat">
+
+        <div style="font-size:22px;font-weight:700;">
+        “It’s the most fun you’ll have at a doctor’s appointment.”
+        </div>
+
+        <br>
+
+        <div style="font-size:18px;">
+        Last year alone, over 85% of men screened had
+        high blood pressure — many had no idea they were
+        at risk.
+        </div>
+
+        <br>
+
+        <div style="font-size:18px;">
+        Know your numbers for survival,
+        not just statistics.
+        </div>
+
+        </div>
+
     </div>
     """, unsafe_allow_html=True)
+
+    # =====================================================
+    # METRICS
+    # =====================================================
 
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        st.metric("Men Registered", "10,482", "+18%")
+        st.markdown("""
+        <div class="stat-card">
+            <div class="stat-number">10,482</div>
+            <div class="stat-label">Men Registered</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col2:
-        st.metric("High Blood Pressure", "85%", "+6%")
+        st.markdown("""
+        <div class="stat-card">
+            <div class="stat-number">85%</div>
+            <div class="stat-label">High Blood Pressure</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col3:
-        st.metric("Free Haircuts", "1,420")
+        st.markdown("""
+        <div class="stat-card">
+            <div class="stat-number">1,420</div>
+            <div class="stat-label">Free Haircuts</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     with col4:
-        st.metric("Health Screenings", "9,872")
+        st.markdown("""
+        <div class="stat-card">
+            <div class="stat-number">320</div>
+            <div class="stat-label">Volunteers</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    st.divider()
+    st.markdown('<div class="green-divider"></div>', unsafe_allow_html=True)
 
-    st.subheader("📍 Event Mission")
+    left, right = st.columns([2,1])
+
+    with left:
+
+        st.markdown("""
+        <div class="section-card">
+        <h2>📍 National Wellness Mission</h2>
+
+        <p style="font-size:18px;">
+        BLACK MENS WELLNESS DAY is a national movement
+        focused on changing the future of Black men's health.
+        </p>
+
+        <p style="font-size:17px;">
+        The event combines:
+        </p>
+
+        <ul style="font-size:17px;">
+            <li>Free health screenings</li>
+            <li>Blood pressure checks</li>
+            <li>Diabetes screenings</li>
+            <li>Mental health support</li>
+            <li>Fitness education</li>
+            <li>Nutrition coaching</li>
+            <li>Sports ambassadors</li>
+            <li>Entertainment experiences</li>
+            <li>Barber & grooming services</li>
+            <li>Community empowerment</li>
+        </ul>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    with right:
+
+        goals = pd.DataFrame({
+            "Goal": [
+                "Blood Pressure Screenings",
+                "Diabetes Checks",
+                "Mental Wellness Consultations",
+                "Nutrition Coaching",
+                "Fitness Programs",
+                "Youth Outreach"
+            ],
+            "Target": [
+                "10,000+",
+                "6,000+",
+                "2,500+",
+                "5,000+",
+                "5,000+",
+                "3,000+"
+            ]
+        })
+
+        st.markdown("""
+        <div class="section-card">
+        <h3>🎯 Wellness Goals</h3>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.dataframe(goals, use_container_width=True)
+
+    # =====================================================
+    # GROWTH CHART
+    # =====================================================
+
+    st.subheader("📈 National Growth")
+
+    yearly = pd.DataFrame({
+        "Year": [2021,2022,2023,2024,2025,2026],
+        "Men Screened": [1500,3200,5100,7400,9200,10482]
+    })
+
+    fig = px.line(
+        yearly,
+        x="Year",
+        y="Men Screened",
+        markers=True,
+        title="Annual Growth In Men Screened"
+    )
+
+    fig.update_layout(
+        paper_bgcolor=CARD_BG,
+        plot_bgcolor=CARD_BG,
+        font_color="white"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+# =========================================================
+# VOLUNTEER HQ
+# =========================================================
+
+elif page == "Volunteer Headquarters":
+
+    st.title("🙌 Volunteer Headquarters")
 
     st.write("""
-    Black Men’s Wellness Day is more than an event —
-    it’s a movement focused on saving lives, educating families,
-    and creating a culture of wellness in our communities.
-
-    We combine:
-    - Health screenings
-    - Sports ambassadors
-    - Entertainment
-    - Brotherhood
-    - Grooming services
-    - Community resources
-    - Mental health awareness
-    - Nutrition & fitness education
+    Coordinate volunteers, shift assignments,
+    team leadership, wellness support staff,
+    logistics crews, registration teams,
+    and community outreach leaders.
     """)
 
-    st.subheader("🎯 Core Goals")
-
-    goals = pd.DataFrame({
-        "Goal": [
-            "Blood Pressure Awareness",
-            "Diabetes Screenings",
-            "Mental Health Support",
-            "Fitness & Nutrition",
-            "Community Engagement",
-            "Preventive Care"
+    volunteer_df = pd.DataFrame({
+        "Volunteer": [
+            "James Carter",
+            "Marcus Lee",
+            "Kevin Brooks",
+            "Jordan Smith",
+            "Anthony Hall",
+            "Malik Brown",
+            "Terrance Green",
+            "Darius Moore"
         ],
-        "Target": [
-            "10,000+ Men",
-            "5,000+ Men",
-            "2,000+ Men",
-            "Daily Workshops",
-            "100+ Partners",
-            "Year-Round Programs"
+        "Department": [
+            "Medical",
+            "Security",
+            "Vendor Support",
+            "Stage Crew",
+            "Registration",
+            "Barber Lounge",
+            "Logistics",
+            "Community Outreach"
+        ],
+        "Shift": [
+            "8AM-12PM",
+            "9AM-4PM",
+            "10AM-5PM",
+            "11AM-6PM",
+            "8AM-2PM",
+            "12PM-6PM",
+            "7AM-1PM",
+            "9AM-3PM"
+        ],
+        "Status": [
+            "Checked In",
+            "Checked In",
+            "Assigned",
+            "Pending",
+            "Checked In",
+            "Assigned",
+            "Ready",
+            "Checked In"
         ]
     })
 
-    st.dataframe(goals, use_container_width=True)
+    st.dataframe(volunteer_df, use_container_width=True)
+
+    st.subheader("➕ Register New Volunteer")
+
+    with st.form("volunteer_form"):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            v_name = st.text_input("Volunteer Name")
+            v_phone = st.text_input("Phone")
+            v_email = st.text_input("Email")
+
+        with col2:
+            dept = st.selectbox(
+                "Department",
+                [
+                    "Medical",
+                    "Security",
+                    "Registration",
+                    "Barber Lounge",
+                    "Entertainment",
+                    "Vendor Support",
+                    "Community Outreach"
+                ]
+            )
+
+            shift = st.selectbox(
+                "Shift",
+                [
+                    "Morning",
+                    "Afternoon",
+                    "Evening",
+                    "Full Day"
+                ]
+            )
+
+        submitted = st.form_submit_button("Add Volunteer")
+
+        if submitted:
+            st.success(f"{v_name} added successfully.")
 
 # =========================================================
-# SCREENING APP
+# MEDICAL CENTER
 # =========================================================
-elif page == "Screening App":
 
-    st.title("🩺 Health Screening Registration")
+elif page == "Medical Screening Center":
+
+    st.title("🩺 Medical Screening Center")
 
     with st.form("screening_form"):
 
@@ -181,335 +511,415 @@ elif page == "Screening App":
 
         with col1:
             name = st.text_input("Full Name")
-            age = st.number_input("Age", 18, 100, 30)
+            age = st.number_input("Age",18,100,35)
             phone = st.text_input("Phone Number")
-            email = st.text_input("Email")
 
         with col2:
             bp = st.selectbox(
-                "Blood Pressure Status",
+                "Blood Pressure",
                 [
-                    "Unknown",
                     "Normal",
                     "Elevated",
-                    "High Stage 1",
-                    "High Stage 2"
+                    "Stage 1 Hypertension",
+                    "Stage 2 Hypertension",
+                    "Critical"
                 ]
             )
 
             diabetes = st.selectbox(
                 "Diabetes Risk",
-                [
-                    "Low",
-                    "Moderate",
-                    "High"
-                ]
+                ["Low","Moderate","High"]
             )
 
-            mental_health = st.selectbox(
-                "Mental Wellness Check",
-                [
-                    "Good",
-                    "Needs Support",
-                    "Request Counseling"
-                ]
+            stress = st.selectbox(
+                "Mental Stress Level",
+                ["Low","Moderate","High"]
             )
 
-        notes = st.text_area("Additional Notes")
+        notes = st.text_area("Medical Notes")
 
-        submitted = st.form_submit_button("Submit Screening")
+        submit = st.form_submit_button("Complete Screening")
 
-        if submitted:
-            st.success(f"{name} successfully registered for wellness screening!")
+        if submit:
+            st.success(f"{name} successfully screened.")
 
-# =========================================================
-# SIGNS INVENTORY
-# =========================================================
-elif page == "Signs Inventory":
+    st.subheader("📊 Screening Statistics")
 
-    st.title("🪧 Signs Inventory Management")
-
-    inventory = pd.DataFrame({
-        "Sign": [
-            "Main Entrance Banner",
-            "Blood Pressure Station",
-            "Mental Health Booth",
-            "Fitness Zone",
-            "VIP Athlete Lounge",
-            "Stage Direction Sign",
-            "Barber Area",
-            "Emergency Exit"
+    risk_df = pd.DataFrame({
+        "Condition": [
+            "High Blood Pressure",
+            "Prediabetes",
+            "Obesity",
+            "High Stress",
+            "No Primary Doctor"
         ],
-        "Quantity": [5, 12, 8, 10, 4, 6, 5, 15],
-        "Status": [
-            "Ready",
-            "Ready",
-            "Printing",
-            "Ready",
-            "Installed",
-            "Ready",
-            "Printing",
-            "Ready"
-        ]
+        "Percent": [85,44,62,58,39]
     })
-
-    st.dataframe(inventory, use_container_width=True)
-
-    st.subheader("➕ Add New Sign")
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        sign_name = st.text_input("Sign Name")
-
-    with col2:
-        sign_qty = st.number_input("Quantity", 1, 100, 1)
-
-    with col3:
-        sign_status = st.selectbox(
-            "Status",
-            ["Ready", "Printing", "Installed"]
-        )
-
-    if st.button("Add Sign"):
-        st.success("New sign added to inventory!")
-
-# =========================================================
-# BARBERS
-# =========================================================
-elif page == "Barbers & Grooming":
-
-    st.title("💈 Barbers & Free Haircuts")
-
-    st.write("""
-    Community barbers provide free haircuts and grooming
-    while men wait for screenings and consultations.
-    """)
-
-    barber_data = pd.DataFrame({
-        "Barber Shop": [
-            "Fade Kings",
-            "Elite Cuts",
-            "Atlanta Blendz",
-            "Royal Clippers",
-            "Fresh Linez"
-        ],
-        "Barbers": [8, 5, 6, 4, 7],
-        "Haircuts Completed": [320, 240, 275, 160, 310]
-    })
-
-    st.dataframe(barber_data, use_container_width=True)
 
     fig = px.bar(
-        barber_data,
-        x="Barber Shop",
-        y="Haircuts Completed",
-        title="Haircuts Completed"
+        risk_df,
+        x="Condition",
+        y="Percent",
+        title="Top Community Health Risks"
+    )
+
+    fig.update_layout(
+        paper_bgcolor=CARD_BG,
+        plot_bgcolor=CARD_BG,
+        font_color="white"
     )
 
     st.plotly_chart(fig, use_container_width=True)
 
 # =========================================================
-# AMBASSADORS
+# HEALTH ANALYTICS
 # =========================================================
-elif page == "Athletes & Ambassadors":
 
-    st.title("🏀 Athletes & Community Ambassadors")
+elif page == "Health Analytics":
 
-    ambassadors = pd.DataFrame({
+    st.title("📊 Health Analytics")
+
+    analytics = pd.DataFrame({
+        "Category": [
+            "Hypertension",
+            "Stress",
+            "Obesity",
+            "Diabetes Risk",
+            "Mental Health Risk"
+        ],
+        "Cases": [8500,5800,6200,4400,3100]
+    })
+
+    fig = px.pie(
+        analytics,
+        names="Category",
+        values="Cases",
+        title="Wellness Risk Distribution"
+    )
+
+    fig.update_layout(
+        paper_bgcolor=CARD_BG,
+        font_color="white"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+# =========================================================
+# BARBERS
+# =========================================================
+
+elif page == "Barbers & Grooming":
+
+    st.title("💈 Barbers & Grooming Lounge")
+
+    barber_df = pd.DataFrame({
+        "Barber Shop": [
+            "Fade Kings",
+            "Elite Blendz",
+            "Fresh Cuts ATL",
+            "Royal Clippers",
+            "Urban Grooming"
+        ],
+        "Barbers": [8,6,7,5,4],
+        "Haircuts Completed": [320,280,410,190,175]
+    })
+
+    st.dataframe(barber_df, use_container_width=True)
+
+# =========================================================
+# SPORTS
+# =========================================================
+
+elif page == "Sports Ambassadors":
+
+    st.title("🏀 Sports Ambassadors")
+
+    athlete_df = pd.DataFrame({
         "Name": [
             "Marcus Reed",
-            "Jamal Thompson",
-            "Coach Williams",
+            "Jamal Carter",
             "Darius Hall",
-            "Malik Carter"
+            "Coach Williams",
+            "Malik Thompson"
         ],
         "Role": [
             "NBA Athlete",
             "NFL Athlete",
-            "Community Coach",
-            "Fitness Trainer",
+            "Fitness Coach",
+            "Youth Mentor",
             "Mental Health Advocate"
         ],
         "Speaking Time": [
-            "10:00 AM",
-            "11:30 AM",
-            "1:00 PM",
-            "2:00 PM",
-            "3:30 PM"
+            "10AM",
+            "11:30AM",
+            "1PM",
+            "2PM",
+            "4PM"
         ]
     })
 
-    st.dataframe(ambassadors, use_container_width=True)
-
-    st.subheader("🎤 Ambassador Goals")
-
-    st.write("""
-    - Encourage annual health screenings
-    - Normalize mental health conversations
-    - Promote fitness and nutrition
-    - Inspire young Black men
-    - Build stronger families and communities
-    """)
+    st.dataframe(athlete_df, use_container_width=True)
 
 # =========================================================
 # ENTERTAINMENT
 # =========================================================
-elif page == "Entertainment Lineup":
 
-    st.title("🎵 Entertainment Lineup")
+elif page == "Entertainment Festival":
+
+    st.title("🎵 Entertainment Festival")
 
     lineup = pd.DataFrame({
         "Time": [
-            "9:00 AM",
-            "10:30 AM",
-            "12:00 PM",
-            "1:30 PM",
-            "3:00 PM",
-            "5:00 PM"
+            "9AM",
+            "10:30AM",
+            "12PM",
+            "2PM",
+            "4PM",
+            "6PM"
         ],
         "Performance": [
-            "DJ Kickoff",
-            "Live Drumline",
-            "Fitness Showcase",
-            "Comedy Host",
-            "Hip-Hop Performance",
+            "DJ Opening",
+            "Drumline Performance",
+            "Comedy Show",
+            "Live Band",
+            "Hip-Hop Showcase",
             "Closing Celebration"
         ],
         "Stage": [
             "Main Stage",
-            "Outdoor Arena",
-            "Fitness Zone",
             "Main Stage",
+            "Arena",
+            "Outdoor Stage",
             "Main Stage",
-            "Main Stage"
+            "Festival Grounds"
         ]
     })
 
     st.dataframe(lineup, use_container_width=True)
 
-    st.subheader("🔥 Event Experience")
+# =========================================================
+# VENDORS
+# =========================================================
 
-    st.write("""
-    This event blends health awareness with:
-    - Live music
-    - Sports culture
-    - Brotherhood
-    - Food vendors
-    - Family activities
-    - Community celebration
-    """)
+elif page == "Vendor Marketplace":
+
+    st.title("🛍 Vendor Marketplace")
+
+    vendor_df = pd.DataFrame({
+        "Vendor": [
+            "Healthy Bites",
+            "Fresh Smoothies",
+            "Urban Nutrition",
+            "Wellness Essentials",
+            "Fitness Gear Co"
+        ],
+        "Category": [
+            "Food",
+            "Drinks",
+            "Nutrition",
+            "Healthcare",
+            "Fitness"
+        ],
+        "Booth": [
+            "A-12",
+            "B-8",
+            "C-4",
+            "D-10",
+            "E-2"
+        ]
+    })
+
+    st.dataframe(vendor_df, use_container_width=True)
 
 # =========================================================
-# LOGISTICS
+# INVENTORY
 # =========================================================
-elif page == "Logistics":
 
-    st.title("🚚 Event Logistics")
+elif page == "Signs & Inventory":
+
+    st.title("🪧 Signs & Inventory")
+
+    inventory = pd.DataFrame({
+        "Item": [
+            "Entrance Banners",
+            "Directional Signs",
+            "Volunteer Shirts",
+            "Medical Kits",
+            "Chairs",
+            "Tables",
+            "VIP Wristbands",
+            "Water Stations"
+        ],
+        "Quantity": [10,45,320,95,800,120,500,40],
+        "Status": [
+            "Installed",
+            "Ready",
+            "Delivered",
+            "Prepared",
+            "Delivered",
+            "Delivered",
+            "Ready",
+            "Installed"
+        ]
+    })
+
+    st.dataframe(inventory, use_container_width=True)
+
+# =========================================================
+# OPERATIONS
+# =========================================================
+
+elif page == "Operations & Logistics":
+
+    st.title("🚚 Operations & Logistics")
 
     logistics = pd.DataFrame({
         "Department": [
             "Security",
-            "Medical Staff",
-            "Volunteers",
+            "Medical",
             "Parking",
-            "Setup Crew",
-            "Food Vendors",
-            "Cleanup Team"
+            "Transportation",
+            "Cleanup",
+            "Food Vendors"
         ],
-        "Assigned": [
-            45,
-            80,
-            120,
-            25,
-            60,
-            30,
-            35
-        ],
+        "Staff Assigned": [45,80,25,18,30,20],
         "Status": [
             "Ready",
             "Ready",
-            "Recruiting",
             "Ready",
+            "Scheduled",
             "In Progress",
-            "Confirmed",
-            "Ready"
+            "Confirmed"
         ]
     })
 
     st.dataframe(logistics, use_container_width=True)
 
-    st.subheader("📍 Event Zones")
-
-    st.write("""
-    - Main Stage
-    - Wellness Screening Area
-    - Blood Pressure Stations
-    - Fitness Arena
-    - VIP Athlete Lounge
-    - Barber & Grooming Area
-    - Vendor Marketplace
-    - Kids & Family Zone
-    """)
-
 # =========================================================
-# ANALYTICS
+# EMERGENCY
 # =========================================================
-elif page == "Analytics":
 
-    st.title("📊 Wellness Analytics")
+elif page == "Emergency Command":
 
-    analytics_df = pd.DataFrame({
-        "Condition": [
-            "High Blood Pressure",
-            "Diabetes Risk",
-            "Obesity",
-            "Stress/Mental Health",
-            "No Primary Doctor"
+    st.title("🚨 Emergency Command")
+
+    st.error("Emergency Response Systems Active")
+
+    emergency = pd.DataFrame({
+        "Unit": [
+            "EMS Team 1",
+            "EMS Team 2",
+            "Mental Health Response",
+            "Security Command",
+            "Fire Department"
         ],
-        "Percentage": [85, 48, 62, 57, 41]
+        "Zone": [
+            "North",
+            "South",
+            "Wellness Hall",
+            "Main Stage",
+            "Parking Area"
+        ],
+        "Status": [
+            "Active",
+            "Active",
+            "Ready",
+            "Ready",
+            "Standby"
+        ]
     })
 
-    fig = px.pie(
-        analytics_df,
-        names="Condition",
-        values="Percentage",
-        title="Health Risk Breakdown"
-    )
+    st.dataframe(emergency, use_container_width=True)
 
-    st.plotly_chart(fig, use_container_width=True)
+# =========================================================
+# COMMUNITY
+# =========================================================
 
-    st.subheader("📈 Impact Summary")
+elif page == "Community Outreach":
+
+    st.title("🤝 Community Outreach")
 
     st.write("""
-    Black Men’s Wellness Day continues to transform communities by:
-    - Detecting silent health risks early
-    - Connecting men to healthcare providers
-    - Increasing awareness around hypertension
-    - Creating safe spaces for health conversations
-    - Making wellness accessible and engaging
+    Community outreach focuses on:
+    - Youth engagement
+    - Family wellness
+    - Church partnerships
+    - Local business involvement
+    - Men's support groups
+    - Preventive healthcare education
     """)
 
-    trend_data = pd.DataFrame({
-        "Year": [2022, 2023, 2024, 2025, 2026],
-        "Men Screened": [2200, 4100, 6500, 8700, 10482]
+# =========================================================
+# SPONSORS
+# =========================================================
+
+elif page == "Sponsors & Partners":
+
+    st.title("🏢 Sponsors & Partners")
+
+    sponsors = pd.DataFrame({
+        "Organization": [
+            "Health First Alliance",
+            "Atlanta Wellness Group",
+            "Urban Fitness Co",
+            "Community Health Partners",
+            "Mens Care Network"
+        ],
+        "Level": [
+            "Platinum",
+            "Gold",
+            "Silver",
+            "Gold",
+            "Community"
+        ]
     })
 
-    line_fig = px.line(
-        trend_data,
-        x="Year",
-        y="Men Screened",
-        markers=True,
-        title="Annual Growth in Men Screened"
-    )
+    st.dataframe(sponsors, use_container_width=True)
 
-    st.plotly_chart(line_fig, use_container_width=True)
+# =========================================================
+# EDUCATION
+# =========================================================
+
+elif page == "Wellness Education":
+
+    st.title("📚 Wellness Education")
+
+    st.write("""
+    Educational programs include:
+    - Heart health workshops
+    - Diabetes prevention
+    - Nutrition planning
+    - Fitness training
+    - Stress management
+    - Healthy lifestyle coaching
+    """)
+
+# =========================================================
+# MENTAL HEALTH
+# =========================================================
+
+elif page == "Mental Health Center":
+
+    st.title("🧠 Mental Health Center")
+
+    st.write("""
+    Mental wellness is health wellness.
+
+    Services include:
+    - Licensed counselors
+    - Stress management
+    - Trauma support
+    - Men's group discussions
+    - Family counseling
+    - Emotional wellness coaching
+    """)
 
 # =========================================================
 # FOOTER
 # =========================================================
-st.divider()
+
+st.markdown("---")
 
 st.caption(
-    f"Black Men's Wellness Day Dashboard • {datetime.now().strftime('%Y')}"
+    f"BLACK MENS WELLNESS DAY • NATIONAL WELLNESS PLATFORM • {datetime.now().year}"
 )
